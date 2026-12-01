@@ -20,6 +20,7 @@ add = lambda *args: reduce(lambda x, y: x + y, args)
 subtract = lambda a, b: a - b
 multiply = lambda a, b: a * b
 divide = lambda a, b: a / b if b != 0 else "Error: División por cero"
+power = lambda base, exp: base ** exp
 
 @operation_logger
 def math_operation(operation: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
