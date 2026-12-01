@@ -169,3 +169,21 @@ class MatrizFloat:
         resultado._ncol = self._ncol
         resultado._matriz = self._matriz - otra_matriz._matriz
         return resultado
+
+    def transponer(self):
+        """
+        Método que transpone la matriz utilizando numpy.transpose(),
+        actualiza sus dimensiones, muestra el resultado y modifica la matriz original.
+        """
+        if not self.existe():
+            print("Error: La matriz no ha sido creada todavía.")
+            return
+
+        # Modifica la matriz original usando numpy.transpose()
+        self._matriz = np.transpose(self._matriz)
+        
+        # Al transponer, el número de filas y columnas se intercambian
+        self._nfil, self._ncol = self._ncol, self._nfil
+        
+        print("Matriz transpuesta con éxito:")
+        self.mostrar()

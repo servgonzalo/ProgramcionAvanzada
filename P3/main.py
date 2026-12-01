@@ -9,7 +9,8 @@ def main():
         "4. Introducir matriz",
         "5. Mostrar matriz",
         "6. Operaciones con matrices",
-        "7. Terminar"
+        "7. Transponer matriz",
+        "8. Terminar"
     ]
     
     opciones_operaciones = [
@@ -57,8 +58,11 @@ def main():
                 elif op_alg == 3:
                     # AQUÍ ESTÁ "VOLVER AL MENÚ PRINCIPAL"
                     break  # Sale del submenú y regresa al bucle principal
-                    
+
         elif opcion == 7:
+            matriz_actual.transponer()
+
+        elif opcion == 8:
             print("Programa finalizado.")
             break  # Sale del bucle principal y termina el programa
 
