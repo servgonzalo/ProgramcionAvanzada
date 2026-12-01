@@ -1,84 +1,46 @@
-from typing import List, Optional
-from book import Book
-from user import User
+"""Gestión de citas de un periodo individual de 30 minutos."""
 
-class Library:
-    """Gestiona la colección de libros y los registros de usuarios de la biblioteca."""
+from typing import Dict
+from paciente import Paciente
+from excepciones import PeriodoCompletoError, SinPacientesError
 
-    def __init__(self) -> None:
-        self._books: List[Book] = []
-        self._users: List[User] = []
 
-    def add_book(self, book: Book) -> None:
-        """Agrega un libro a la biblioteca."""
-        self._books.append(book)
+class Citas:
+    """Representa las citas correspondientes a un único periodo de 30 minutos."""
 
-    def remove_book(self, isbn: str) -> bool:
-        """Elimina un libro de la biblioteca buscando por su ISBN."""
-        for book in self._books:
-            if book.isbn == isbn:
-                self._books.remove(book)
-                return True
-        return False
+    citas_por_periodo: int = 5
 
-    def register_user(self, user: User) -> None:
-        """Registra un nuevo usuario en la biblioteca."""
-        self._users.append(user)
+    def __init__(self, hora: str) -> None:
+        self._hora: str = hora
+        self._pacientes_citados: Dict[str, Paciente] = {}
 
-    def find_user(self, user_id: str) -> Optional[User]:
-        """Busca un usuario por su ID."""
-        for user in self._users:
-            if user.user_id == user_id:
-                return user
-        return None
+    @property
+    def hora(self) -> str:
+        """Devuelve la hora correspondiente al periodo."""
+        return self._hora
 
-    def find_book_by_isbn(self, isbn: str) -> Optional[Book]:
-        """Busca un libro por su ISBN."""
-        for book in self._books:
-            if book.isbn == isbn:
-                return book
-        return None
+    def anadir_paciente(self, paciente: Paciente) -> None:
+        """Añade un paciente al periodo si hay plazas disponibles."""
+        if len(self._pacientes_citados) >= self.citas_por_periodo:
+            raise PeriodoCompletoError(f"El periodo de las {self._hora} está completo.")
+        if paciente.identif in self._pacientes_citados:
+            raise ValueError("El paciente ya tiene cita en este periodo.")
+        self._pacientes_citados[paciente.identif] = paciente
 
-    def borrow_book(self, user_id: str, isbn: str) -> str:
-        """Realiza el préstamo de un libro a un usuario."""
-        user = self.find_user(user_id)
-        book = self.find_book_by_isbn(isbn)
+    def siguiente_paciente(self) -> Paciente:
+        """Atiende al siguiente paciente en orden FIFO y lo elimina del periodo."""
+        if not self._pacientes_citados:
+            raise SinPacientesError(f"No hay pacientes citados a las {self._hora}.")
+        primer_id = next(iter(self._pacientes_citados))
+        return self._pacientes_citados.pop(primer_id)
 
-        if not user:
-            return "Error: Usuario no encontrado."
-        if not book:
-            return "Error: Libro no encontrado."
-        if book.is_borrowed:
-            return "Error: El libro ya se encuentra prestado."
+    def num_pacientes_citados(self) -> int:
+        """Devuelve el número de pacientes citados en este periodo."""
+        return len(self._pacientes_citados)
 
-        book.is_borrowed = True
-        user.borrowed_books.append(book)
-        return f"Éxito: El libro '{book.title}' ha sido prestado a {user.name}."
-
-    def return_book(self, user_id: str, isbn: str) -> str:
-        """Procesa la devolución de un libro por parte de un usuario."""
-        user = self.find_user(user_id)
-        book = self.find_book_by_isbn(isbn)
-
-        if not user:
-            return "Error: Usuario no encontrado."
-        if not book:
-            return "Error: Libro no encontrado."
-        if book not in user.borrowed_books:
-            return "Error: Este usuario no tiene registrado este préstamo."
-
-        book.is_borrowed = False
-        user.borrowed_books.remove(book)
-        return f"Éxito: El libro '{book.title}' ha sido devuelto correctamente."
-
-    def search_books(self, query: str) -> List[Book]:
-        """Busca libros por título o autor (búsqueda parcial e insensible a mayúsculas)."""
-        query_lower = query.lower()
-        return [
-            book for book in self._books 
-            if query_lower in book.title.lower() or query_lower in book.author.lower()
-        ]
-
-    def get_all_books(self) -> List[Book]:
-        """Devuelve todos los libros de la biblioteca."""
-        return self._books
+    @classmethod
+    def asignar_citas_por_periodo(cls, n: int) -> None:
+        """Establece el número máximo de pacientes por periodo."""
+        if type(n) is not int or n <= 0:
+            raise ValueError("El número de citas por periodo debe ser un entero positivo.")
+        cls.citas_por_periodo = n
