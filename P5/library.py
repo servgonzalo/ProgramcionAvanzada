@@ -1,56 +1,84 @@
-"""Persona que trabaja en la empresa."""
+from typing import List, Optional
+from book import Book
+from user import User
 
-from __future__ import annotations
+class Library:
+    """Gestiona la colección de libros y los registros de usuarios de la biblioteca."""
 
-from Time import Time
-from ficha import Ficha
+    def __init__(self) -> None:
+        self._books: List[Book] = []
+        self._users: List[User] = []
 
+    def add_book(self, book: Book) -> None:
+        """Agrega un libro a la biblioteca."""
+        self._books.append(book)
 
-class Empleado(Ficha):
-    """Extiende Ficha con categoría y años de antigüedad privados."""
+    def remove_book(self, isbn: str) -> bool:
+        """Elimina un libro de la biblioteca buscando por su ISBN."""
+        for book in self._books:
+            if book.isbn == isbn:
+                self._books.remove(book)
+                return True
+        return False
 
-    def __init__(
-        self,
-        nombre: str = "",
-        edad: int = 0,
-        nacio: Time | None = None,
-        categoria: str = "",
-        antiguedad: int = 0,
-    ) -> None:
-        """Inicializa los datos heredados y los específicos del empleado."""
-        super().__init__(nombre, edad, nacio)
-        self.categoria = categoria
-        self.antiguedad = antiguedad
+    def register_user(self, user: User) -> None:
+        """Registra un nuevo usuario en la biblioteca."""
+        self._users.append(user)
 
-    @property
-    def categoria(self) -> str:
-        """Devuelve la categoría profesional."""
-        return self.__categoria
+    def find_user(self, user_id: str) -> Optional[User]:
+        """Busca un usuario por su ID."""
+        for user in self._users:
+            if user.user_id == user_id:
+                return user
+        return None
 
-    @categoria.setter
-    def categoria(self, valor: str) -> None:
-        """Asigna una categoría expresada como cadena de texto."""
-        if not isinstance(valor, str):
-            raise TypeError("La categoría debe ser una cadena de texto.")
-        self.__categoria: str = valor.strip()
+    def find_book_by_isbn(self, isbn: str) -> Optional[Book]:
+        """Busca un libro por su ISBN."""
+        for book in self._books:
+            if book.isbn == isbn:
+                return book
+        return None
 
-    @property
-    def antiguedad(self) -> int:
-        """Devuelve los años de antigüedad en la empresa."""
-        return self.__antiguedad
+    def borrow_book(self, user_id: str, isbn: str) -> str:
+        """Realiza el préstamo de un libro a un usuario."""
+        user = self.find_user(user_id)
+        book = self.find_book_by_isbn(isbn)
 
-    @antiguedad.setter
-    def antiguedad(self, valor: int) -> None:
-        """Asigna años enteros no negativos; rechaza booleanos."""
-        if type(valor) is not int:
-            raise TypeError("La antigüedad debe ser un número entero.")
-        if valor < 0:
-            raise ValueError("La antigüedad no puede ser negativa.")
-        self.__antiguedad: int = valor
+        if not user:
+            return "Error: Usuario no encontrado."
+        if not book:
+            return "Error: Libro no encontrado."
+        if book.is_borrowed:
+            return "Error: El libro ya se encuentra prestado."
 
-    def visualizar(self) -> None:
-        """Muestra el tipo, los datos comunes, la categoría y la antigüedad."""
-        print("Tipo: Empleado")
-        super().visualizar()
-        print(f"Categoría: {self.categoria}")
-        print(f"Antigüedad: {self.antiguedad} año(s)")
+        book.is_borrowed = True
+        user.borrowed_books.append(book)
+        return f"Éxito: El libro '{book.title}' ha sido prestado a {user.name}."
+
+    def return_book(self, user_id: str, isbn: str) -> str:
+        """Procesa la devolución de un libro por parte de un usuario."""
+        user = self.find_user(user_id)
+        book = self.find_book_by_isbn(isbn)
+
+        if not user:
+            return "Error: Usuario no encontrado."
+        if not book:
+            return "Error: Libro no encontrado."
+        if book not in user.borrowed_books:
+            return "Error: Este usuario no tiene registrado este préstamo."
+
+        book.is_borrowed = False
+        user.borrowed_books.remove(book)
+        return f"Éxito: El libro '{book.title}' ha sido devuelto correctamente."
+
+    def search_books(self, query: str) -> List[Book]:
+        """Busca libros por título o autor (búsqueda parcial e insensible a mayúsculas)."""
+        query_lower = query.lower()
+        return [
+            book for book in self._books 
+            if query_lower in book.title.lower() or query_lower in book.author.lower()
+        ]
+
+    def get_all_books(self) -> List[Book]:
+        """Devuelve todos los libros de la biblioteca."""
+        return self._books

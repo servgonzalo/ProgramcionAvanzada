@@ -1,47 +1,38 @@
-"""Persona que visita la empresa como cliente."""
+from typing import List
+from book import Book
 
-from __future__ import annotations
+class User:
+    """Representa a un usuario registrado en la biblioteca."""
 
-from types import NotImplementedType
-
-from Time import Time
-from ficha import Ficha
-
-
-class Cliente(Ficha):
-    """Extiende Ficha con un DNI privado; se compara por nombre y edad."""
-
-    def __init__(
-        self,
-        nombre: str = "",
-        edad: int = 0,
-        nacio: Time | None = None,
-        dni: str = "",
-    ) -> None:
-        """Inicializa los datos heredados y el DNI del cliente."""
-        super().__init__(nombre, edad, nacio)
-        self.dni = dni
+    def __init__(self, name: str, user_id: str) -> None:
+        self._name = name
+        self._id = user_id
+        self._borrowed_books: List[Book] = []
 
     @property
-    def dni(self) -> str:
-        """Devuelve el DNI del cliente."""
-        return self.__dni
+    def name(self) -> str:
+        return self._name
 
-    @dni.setter
-    def dni(self, valor: str) -> None:
-        """Asigna el DNI como texto, sin imponer un formato adicional."""
-        if not isinstance(valor, str):
-            raise TypeError("El DNI debe ser una cadena de texto.")
-        self.__dni: str = valor.strip()
+    @name.setter
+    def name(self, value: str) -> None:
+        self._name = value
 
-    def visualizar(self) -> None:
-        """Muestra el tipo, los datos comunes y el DNI."""
-        print("Tipo: Cliente")
-        super().visualizar()
-        print(f"DNI: {self.dni}")
+    @property
+    def user_id(self) -> str:
+        return self._id
 
-    def __eq__(self, otro: object) -> bool | NotImplementedType:
-        """Compara clientes por nombre y edad, sin comparar DNI ni hora."""
-        if not isinstance(otro, Cliente):
-            return NotImplemented
-        return self.nombre == otro.nombre and self.edad == otro.edad
+    @user_id.setter
+    def user_id(self, value: str) -> None:
+        self._id = value
+
+    @property
+    def borrowed_books(self) -> List[Book]:
+        return self._borrowed_books
+
+    @borrowed_books.setter
+    def borrowed_books(self, value: List[Book]) -> None:
+        self._borrowed_books = value
+
+    def __str__(self) -> str:
+        books_titles = ", ".join([book.title for book in self._borrowed_books]) if self._borrowed_books else "Ninguno"
+        return f"Usuario: {self._name} | ID: {self._id} | Libros prestados: {books_titles}"
