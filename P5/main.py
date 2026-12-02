@@ -5,6 +5,13 @@ from utils import generate_unique_id
 
 def main() -> None:
     library = Library()
+    Nuevolibro1 = Book("El Quijote", "Miguel de Cervantes", generate_unique_id())
+    Nuevolibro2 = Book("El Quijote2", "Miguel de Cervantes2", generate_unique_id())
+    library.add_book(Nuevolibro1)
+    library.add_book(Nuevolibro2)
+    libros_libreria = library.get_all_books()
+    for libro in libros_libreria:
+        print(libro)
 
     while True:
         print("\n=== MENÚ DE GESTIÓN DE BIBLIOTECA ===")
