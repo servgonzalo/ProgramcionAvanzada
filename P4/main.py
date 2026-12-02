@@ -106,9 +106,7 @@ def main() -> None:
     coleccion_personas = [empleado_ejemplo, cliente_ejemplo]
 
     for persona in coleccion_personas:
-
-    persona.visualizar()
-    print("-" * 40)
+        persona.visualizar()
 
     """Gestiona las ocho opciones, los errores de entrada y la salida."""
     registro = RegistroDiario()
