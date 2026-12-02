@@ -89,6 +89,27 @@ def combinar_registros(registro: RegistroDiario) -> RegistroDiario:
 
 
 def main() -> None:
+    empleado_ejemplo = Empleado(
+        nombre="Ana Torres",
+        edad=28,
+        nacio=Time.from_string("08:30:00 24 HOURS"),
+        categoria="Técnico",
+        antiguedad=3
+    )
+
+    cliente_ejemplo = Cliente(
+        nombre="Pedro Gomez",
+        edad=45,
+        nacio=Time.from_string("04:00:00 PM"),
+        dni="12345678Z"
+    )
+    coleccion_personas = [empleado_ejemplo, cliente_ejemplo]
+
+    for persona in coleccion_personas:
+
+    persona.visualizar()
+    print("-" * 40)
+
     """Gestiona las ocho opciones, los errores de entrada y la salida."""
     registro = RegistroDiario()
     opciones: List[str] = [
